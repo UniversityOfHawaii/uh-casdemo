@@ -1,0 +1,21 @@
+version: 0.2
+
+# AWS CodeBuild: builds the casdemo war and deploys it to aws-cdm99,
+# the same way the on-prem Jenkins jobs deploy.
+env:
+  secrets-manager:
+    DEPLOY_KEY: holiday-deploy-test/ssh-key
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto21
+  build:
+    commands:
+      - ./gradlew --no-daemon war
+      - ls -l build/libs/casdemo.war
+      - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+      - printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+      - echo "aws-cdm99.its.hawaii.edu ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIButF+vvKDxQnuU1AJOhx82B5n2oZjXgP9Eiq54mnvFp" >> ~/.ssh/known_hosts
+      - scp build/libs/casdemo.war casdemod@aws-cdm99.its.hawaii.edu:casdemo.war
+      - ssh casdemod@aws-cdm99.its.hawaii.edu './prep; ./app stop; sleep 30; ./deploy; ./app start'

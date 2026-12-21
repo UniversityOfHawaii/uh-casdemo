@@ -122,6 +122,13 @@ app:
     url:
         base: https://aws-test.hawaii.edu/casdemo
 
+# The UH mail server isn't reachable from AWS, and mail is off anyway,
+# so don't let the health check wait on it.
+management:
+    health:
+        mail:
+            enabled: false
+
 cas:
     mainUrl: https://authn.hawaii.edu/cas
 
