@@ -33,7 +33,7 @@
 
     <properties>
         <surefireForkCount>1</surefireForkCount>
-        <java.version>23</java.version>
+        <java.version>21</java.version>
 
         <bootstrap.version>5.2.3</bootstrap.version>
         <popper.js.version>2.11.8</popper.js.version>

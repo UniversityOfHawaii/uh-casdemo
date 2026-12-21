@@ -50,7 +50,7 @@ dependencies {
 group = "edu.hawaii.its"
 version = "1.1.1"
 description = "casdemo"
-java.sourceCompatibility = JavaVersion.VERSION_23
+java.sourceCompatibility = JavaVersion.VERSION_21
 
 publishing {
     publications.create<MavenPublication>("maven") {
@@ -77,7 +77,7 @@ tasks.war {
     enabled = true
     // Remove 'plain' postfix from file name.
     archiveClassifier.set("")
-    archiveFileName.set("${project.description}.jar")
+    archiveFileName.set("${project.description}.war")
 }
 
 tasks.named<BootJar>("bootJar") {

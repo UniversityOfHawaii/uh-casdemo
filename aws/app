@@ -1,0 +1,21 @@
+#!/bin/bash
+# app - start, stop, restart, or check the app's Tomcat.
+# Install in the app account's home directory.
+
+set -u
+
+# Needed by systemctl --user when we got here through 'su', not a login.
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+case "${1:-}" in
+  start | stop | restart)
+    systemctl --user "$1" tomcat
+    ;;
+  status)
+    systemctl --user --no-pager status tomcat
+    ;;
+  *)
+    echo "Usage: $0 { start | stop | restart | status }" >&2
+    exit 64
+    ;;
+esac

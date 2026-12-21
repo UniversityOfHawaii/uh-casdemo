@@ -1,4 +1,4 @@
-FROM eclipse-temurin:23 AS base-env
+FROM eclipse-temurin:21 AS base-env
 USER ubuntu
 ENV TZ=HST10
 RUN mkdir /home/ubuntu/workspace

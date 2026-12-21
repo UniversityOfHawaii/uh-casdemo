@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,7 +23,6 @@ import org.springframework.security.cas.web.CasAuthenticationEntryPoint;
 import org.springframework.security.cas.web.CasAuthenticationFilter;
 import org.springframework.security.cas.web.authentication.ServiceAuthenticationDetailsSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.AuthenticationUserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
@@ -84,7 +84,6 @@ public class SecurityConfig {
     }
 
     @Bean
-    @ConfigurationProperties(prefix = "cas.saml")
     public TicketValidator casTicketValidator() {
         return new Cas30ServiceTicketValidator(casMainUrl);
     }
@@ -100,6 +99,22 @@ public class SecurityConfig {
     @Bean
     public SingleSignOutFilter singleSignOutFilter() {
         return new SingleSignOutFilter();
+    }
+
+    // Both CAS filters run inside the security filter chain, so keep
+    // Spring Boot from also registering them as standalone servlet filters.
+    @Bean
+    public FilterRegistrationBean<SingleSignOutFilter> singleSignOutFilterRegistration(SingleSignOutFilter filter) {
+        FilterRegistrationBean<SingleSignOutFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<CasAuthenticationFilter> casAuthenticationFilterRegistration(CasAuthenticationFilter filter) {
+        FilterRegistrationBean<CasAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
@@ -158,7 +173,6 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, CasAuthenticationFilter casAuthenticationFilter) throws Exception {
         http
-                .headers(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
@@ -176,7 +190,6 @@ public class SecurityConfig {
                         .requestMatchers("/home").permitAll()
                         .requestMatchers("/help/**").permitAll()
                         .requestMatchers("/404").permitAll()
-                        .requestMatchers("/h2-ui/**").hasRole("ADMIN")
                         .requestMatchers("/holiday", "/holidays").hasRole("ADMIN")
                         .requestMatchers("/holidaygrid").hasRole("ADMIN")
                         .requestMatchers("/holidaysgrid").hasRole("ADMIN")
@@ -189,7 +202,8 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(casAuthenticationEntryPoint()))
                 .logout((logout) -> logout.logoutSuccessUrl("/"))
-                .addFilter(casAuthenticationFilter);
+                .addFilter(casAuthenticationFilter)
+                .addFilterBefore(singleSignOutFilter(), CasAuthenticationFilter.class);
 
         return http.build();
     }

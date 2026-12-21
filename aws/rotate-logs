@@ -1,0 +1,27 @@
+#!/bin/bash
+# rotate-logs - move Tomcat's logs into a dated folder and compress them, so each run
+# starts with fresh logs; remove folders older than 30 days.
+# Install in the app account's home directory. The tomcat service runs it before each start.
+
+set -eu
+
+LOG_DIR=$HOME/tomcat/logs
+OLD_AGE=30
+
+cd "$LOG_DIR"
+
+FILES=()
+for f in *.log *.txt catalina.out; do
+  if [ -f "$f" ]; then
+    FILES+=("$f")
+  fi
+done
+
+if [ ${#FILES[@]} -gt 0 ]; then
+  BKUP_DIR=$(date '+%y%m%d-%H%M%S')
+  mkdir "$BKUP_DIR"
+  mv "${FILES[@]}" "$BKUP_DIR"
+  gzip "$BKUP_DIR"/*
+fi
+
+find "$LOG_DIR" -mindepth 1 -maxdepth 1 -type d -mtime +$OLD_AGE -exec rm -rf {} +

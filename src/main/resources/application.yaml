@@ -66,8 +66,6 @@ cas:
     service: "${app.url.base}/user"
     authenticateAllArtifacts: true
     sendRenew: true
-    saml:
-        tolerance: 180000
 
 logging:
     pattern:
@@ -104,6 +102,25 @@ spring:
 app:
     url:
         base: https://www.test.hawaii.edu/casdemo
+
+cas:
+    mainUrl: https://authn.hawaii.edu/cas
+
+logging:
+    level:
+        edu.hawaii.its.casdemo: DEBUG
+
+---
+environment: aws-test
+spring:
+    config:
+        activate:
+            on-profile: aws-test
+        import: optional:file:${user.home}/.${user.name}-conf/casdemo-overrides.properties
+
+app:
+    url:
+        base: https://aws-test.hawaii.edu/casdemo
 
 cas:
     mainUrl: https://authn.hawaii.edu/cas

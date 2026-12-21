@@ -1,0 +1,10 @@
+#!/bin/bash
+# deploy - clear out the old unpacked app, so Tomcat unpacks the new war when it starts.
+# Install in the app account's home directory. Run while Tomcat is stopped.
+
+set -eu
+
+. "$HOME/app.parameters"
+
+rm -rfv "$HOME/tomcat/webapps/${CTX_NAME}"
+rm -rf "$HOME/tomcat/work/"*

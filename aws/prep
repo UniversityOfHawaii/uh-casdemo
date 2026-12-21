@@ -1,0 +1,20 @@
+#!/bin/bash
+# prep - copy the app's war (~/$CTX_NAME.war) into Tomcat's webapps folder, keeping the previous one.
+# Install in the app account's home directory.
+
+set -eu
+
+. "$HOME/app.parameters"
+
+WAR=$HOME/${CTX_NAME}.war
+WEBAPPS=$HOME/tomcat/webapps
+
+if [ ! -f "$WAR" ]; then
+  echo "$WAR not found" >&2
+  exit 66
+fi
+
+if [ -f "$WEBAPPS/${CTX_NAME}.war" ]; then
+  mv -v "$WEBAPPS/${CTX_NAME}.war" "$WEBAPPS/${CTX_NAME}.war-previous"
+fi
+cp -v "$WAR" "$WEBAPPS/"
