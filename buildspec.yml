@@ -3,6 +3,10 @@ version: 0.2
 # AWS CodeBuild: builds the casdemo war and deploys it to aws-cdm99,
 # the same way the on-prem Jenkins jobs deploy.
 env:
+  variables:
+    APP_NAME: casdemo
+    APP_URL: http://aws-cdm99.its.hawaii.edu:8080/casdemo/
+    NOTIFY_TOPIC: arn:aws:sns:us-west-2:357582161568:es-deploy-builds
   secrets-manager:
     DEPLOY_KEY: holiday-deploy-test/ssh-key
 
@@ -19,3 +23,12 @@ phases:
       - echo "aws-cdm99.its.hawaii.edu ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIButF+vvKDxQnuU1AJOhx82B5n2oZjXgP9Eiq54mnvFp" >> ~/.ssh/known_hosts
       - scp build/libs/casdemo.war casdemod@aws-cdm99.its.hawaii.edu:casdemo.war
       - ssh casdemod@aws-cdm99.its.hawaii.edu './prep; ./app stop; sleep 30; ./deploy; ./app start'
+  post_build:
+    # Runs whether the build succeeded or failed; emails the result.
+    commands:
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" = "1" ]; then STATUS=SUCCEEDED; else STATUS=FAILED; fi
+        aws sns publish --topic-arn "$NOTIFY_TOPIC" \
+          --subject "$APP_NAME deploy $STATUS" \
+          --message "$APP_NAME deploy $STATUS. App: $APP_URL" \
+          --message-attributes "{\"app\": {\"DataType\": \"String\", \"StringValue\": \"$APP_NAME\"}}"
