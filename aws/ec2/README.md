@@ -55,7 +55,8 @@ so Tomcat doesn't redeploy the war when `prep` copies it in while Tomcat is runn
 
 Copy the files to the VM...
 
-    $ scp aws/app.parameters aws/app aws/prep aws/deploy aws/rotate-logs aws/setenv.sh aws/tomcat.service aws-cdm99.its.hawaii.edu:
+    $ cd aws/ec2
+    $ scp app.parameters app prep deploy rotate-logs setenv.sh tomcat.service aws-cdm99.its.hawaii.edu:
 
 On the VM, pass them to `casdemod` through `/tmp`...
 
