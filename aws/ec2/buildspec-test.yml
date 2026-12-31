@@ -5,6 +5,7 @@ version: 0.2
 env:
   variables:
     APP_NAME: casdemo
+    TARGET: ec2
     APP_URL: http://aws-cdm99.its.hawaii.edu:8080/casdemo/
     NOTIFY_TOPIC: arn:aws:sns:us-west-2:357582161568:es-deploy-builds
   secrets-manager:
@@ -35,6 +36,6 @@ phases:
       - |
         if [ "$CODEBUILD_BUILD_SUCCEEDING" = "1" ]; then STATUS=SUCCEEDED; else STATUS=FAILED; fi
         aws sns publish --topic-arn "$NOTIFY_TOPIC" \
-          --subject "$APP_NAME deploy $STATUS" \
-          --message "$APP_NAME deploy $STATUS. App: $APP_URL" \
+          --subject "$APP_NAME deploy ($TARGET) $STATUS" \
+          --message "$APP_NAME deploy ($TARGET) $STATUS. App: $APP_URL" \
           --message-attributes "{\"app\": {\"DataType\": \"String\", \"StringValue\": \"$APP_NAME\"}}"
