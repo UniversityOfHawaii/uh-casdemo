@@ -8,7 +8,7 @@ env:
     APP_URL: http://aws-cdm99.its.hawaii.edu:8080/casdemo/
     NOTIFY_TOPIC: arn:aws:sns:us-west-2:357582161568:es-deploy-builds
   secrets-manager:
-    DEPLOY_KEY: holiday-deploy-test/ssh-key
+    DEPLOY_KEY: es-holiday-deploy-test/ssh-key
 
 phases:
   install:
@@ -22,7 +22,13 @@ phases:
       - printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
       - echo "aws-cdm99.its.hawaii.edu ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIButF+vvKDxQnuU1AJOhx82B5n2oZjXgP9Eiq54mnvFp" >> ~/.ssh/known_hosts
       - scp build/libs/casdemo.war casdemod@aws-cdm99.its.hawaii.edu:casdemo.war
-      - ssh casdemod@aws-cdm99.its.hawaii.edu './prep; ./app stop; sleep 30; ./deploy; ./app start'
+      # && stops at the first failed step, so the build fails with it.
+      - ssh casdemod@aws-cdm99.its.hawaii.edu './prep && ./app stop && sleep 30 && ./deploy && ./app start'
+      # Tomcat starting isn't the app working: wait up to 5 minutes for the app's
+      # health check to answer (it answers only when the app is UP).
+      - >-
+        ssh casdemod@aws-cdm99.its.hawaii.edu
+        'timeout 300 sh -c "until curl -fs localhost:8080/casdemo/actuator/health; do sleep 10; done"'
   post_build:
     # Runs whether the build succeeded or failed; emails the result.
     commands:

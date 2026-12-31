@@ -1,0 +1,40 @@
+# app.parameters - include from app, clean-app, prep, and deploy scripts.
+# Try to avoid modifying those scripts, to make them easier to maintain.
+#
+# $Id: app.parameters 4298 2010-08-05 20:50:44Z jbeutel $
+# $URL: file:///svn/repos/misint/appDaemon/branches/trunk/app.parameters $
+#
+
+# required, daemon's user name, e.g., APP_USER=casl2d
+APP_USER=casdemod
+
+# required by prep and deploy scripts, daemon's group name, e.g., APP_GRP=cas
+APP_GRP=casdemo
+
+# required by prep and deploy scripts, web app's context name, e.g., CTX_NAME=casl2
+CTX_NAME=casdemo
+
+# optional, to wait for close when stopping, e.g., WAIT_PORTS="9301 9663"
+# (match this app's tomcat/conf/server.xml HTTP and HTTPS ports)
+#WAIT_PORTS=9301
+
+# optional, but recommended for monitoring and maintenance
+JMX_PORT=8670
+
+# optional, specify if JMX clients fail to connect because the callback doesn't default to the pvt address
+#JMX_HOST=hhhhh.pvt.hawaii.edu
+
+####################### override examples (with default values)
+
+# override memory limits (added to CATALINA_OPTS)
+JVM_HEAP="-Xms64m -Xmx512m "
+
+# to turn off verbose garbage collection, uncomment this (added to CATALINA_OPTS)
+VERBOSE_GC=" "
+
+# base CATALINA_OPTS, example of remote debugging (change xxxx to an available port)
+# ref: http://download.oracle.com/javase/6/docs/technotes/guides/jpda/conninv.html
+#CATALINA_OPTS="-Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=xxxx"
+#CATALINA_OPTS="-Djsse.enableSNIExtension=false -Dhttps.protocols=TLSv1"
+#CATALINA_OPTS="-Dspring.profiles.active=test"
+CATALINA_OPTS="-Dspring.profiles.active=aws-test"
